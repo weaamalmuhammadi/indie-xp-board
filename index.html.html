@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>INDIE GAME TOUR – XP BOARD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-gradient-start: #050018;
+      --bg-gradient-end: #180033;
+      --accent: #ffdd33;
+      --accent-soft: #ffc94d;
+      --text-main: #f5f5ff;
+      --text-muted: #a8a8ff;
+      --card-bg: rgba(10, 0, 40, 0.85);
+      --faculty-bg: rgba(20, 10, 60, 0.9);
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family: "Press Start 2P", monospace;
+      background: radial-gradient(circle at top, #2b1f7f 0, var(--bg-gradient-start) 35%, var(--bg-gradient-end) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .frame {
+      width: 100%;
+      max-width: 1200px;
+      border-radius: 18px;
+      padding: 24px 28px;
+      background: linear-gradient(145deg, rgba(10, 0, 35, 0.85), rgba(5, 0, 25, 0.95));
+      border: 2px solid rgba(140,97,255,0.6);
+    }
+    .header { text-align:center; margin-bottom:24px; }
+    .title {
+      font-size: 18px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .subtitle { font-size: 11px; color: var(--text-muted); }
+    .subtitle span { color: var(--accent-soft); }
+
+    .content { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+
+    .board, .faculty {
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid rgba(120,90,255,0.7);
+    }
+
+    .board-header, .faculty-header {
+      font-size: 12px;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    .list, .faculty-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(20, 0, 55, 0.8);
+    }
+
+    .player-name { font-size: 11px; }
+    .player-xp { color: var(--accent); }
+
+    .faculty-item {
+      font-size: 10px;
+      padding-left: 10px;
+      position: relative;
+    }
+
+    .faculty-item::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-soft);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="frame">
+    <div class="header">
+      <div class="title">INDIE GAME TOUR — XP BOARD</div>
+      <div class="subtitle">معرض المطورين المستقلين • <span>لوحة نقاط التفاعل</span></div>
+    </div>
+
+    <div class="content">
+      
+      <section class="board">
+        <div class="board-header">Players XP</div>
+        <ul class="list" id="players-list"></ul>
+      </section>
+
+      <section class="faculty">
+        <div class="faculty-header">Guest Legends</div>
+        <ul class="faculty-list" id="faculty-list"></ul>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+  /* 🎮 روابط API الجديدة */
+  const PLAYERS_URL = "https://opensheet.elk.sh/1hy3-mXQV-2MIZhtXnDsTXwrcTBZRX6VdFm6qWpdYjPI/Sheet1";
+  const FACULTY_URL = "https://opensheet.elk.sh/1hy3-mXQV-2MIZhtXnDsTXwrcTBZRX6VdFm6qWpdYjPI/Faculty";
+
+  /* 🧑‍🎮 جلب الطلاب */
+  fetch(PLAYERS_URL)
+    .then(r => r.json())
+    .then(data => {
+      const players = data
+        .map(r => ({ name: r.Name, xp: parseInt(r.XP) || 0 }))
+        .sort((a, b) => b.xp - a.xp)
+        .slice(0, 5);
+
+      const list = document.getElementById("players-list");
+      list.innerHTML = "";
+
+      players.forEach(p => {
+        const li = document.createElement("li");
+        li.className = "player-row";
+        li.innerHTML = `<span class="player-name">${p.name}</span><span class="player-xp">${p.xp} XP</span>`;
+        list.appendChild(li);
+      });
+    });
+
+  /* 🎓 جلب هيئة التدريس */
+  fetch(FACULTY_URL)
+    .then(r => r.json())
+    .then(data => {
+      const list = document.getElementById("faculty-list");
+      list.innerHTML = "";
+
+      data
+        .filter(r => r.Name && r.Name.trim() !== "")
+        .forEach(r => {
+          const li = document.createElement("li");
+          li.className = "faculty-item";
+          li.textContent = r.Name;
+          list.appendChild(li);
+        });
+    });
+</script>
+
+</body>
+</html>
